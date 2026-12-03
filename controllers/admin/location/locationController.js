@@ -77,6 +77,13 @@ async function getLocationsList(req, res) {
                 l.is_active,
                 CASE WHEN l.is_active = 1 THEN 'Active' ELSE 'Inactive' END AS status,
                 li.image_url,
+                (
+                    SELECT COUNT(*)
+                    FROM dbo.accommodations a
+                    WHERE a.location_id = l.id
+                    AND a.deleted_at IS NULL
+                    AND a.status = 1
+                ) AS accommodation_count,
                 l.created_at
             FROM dbo.locations l
             LEFT JOIN dbo.provinces p ON l.province_id = p.id
